@@ -1,0 +1,103 @@
+@using System.Globalization
+@model IEnumerable<AutoImportManager.Models.ImportOrder>
+
+@{
+    ViewData["Title"] = "Saját megrendeléseim";
+    var huCulture = CultureInfo.GetCultureInfo("hu-HU");
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+    <div>
+        <h1 class="mb-1">Saját megrendeléseim</h1>
+        <p class="text-muted mb-0">Az Ön által indított EU-n kívüli járműimport megrendelések és aktuális státuszuk.</p>
+    </div>
+    <a asp-controller="Cars" asp-action="Index" class="btn btn-outline-primary mt-2 mt-md-0">
+        Tovább az autókatalógushoz
+    </a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <h2 class="h5 mb-2">Még nincs rögzített megrendelése</h2>
+            <p class="text-muted mb-4">Válasszon egy járművet az autókatalógusból, tekintse meg a tételes költségkalkulációt, és indítsa el az importot!</p>
+            <a asp-controller="Cars" asp-action="Index" class="btn btn-primary">Autókatalógus megnyitása</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var order in Model)
+        {
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+                        <div>
+                            <span class="fw-bold me-2">Megrendelés #@order.Id</span>
+                            <span class="text-muted small">Leadva: @order.CreatedAt.ToString("yyyy. MM. dd. HH:mm")</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            @if (order.IsVeteranImport)
+                            {
+                                <span class="badge bg-success">Veterán (OT) vámkedvezmény</span>
+                            }
+                            <span class="badge @order.Status.GetBadgeClass() fs-6">@order.Status.GetDisplayName()</span>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-5">
+                                @if (order.Car is not null)
+                                {
+                                    <h3 class="h5 mb-1">
+                                        <a asp-controller="Cars" asp-action="Details" asp-route-id="@order.Car.Id" class="text-decoration-none">
+                                            @order.Car.Brand @order.Car.Model
+                                        </a>
+                                    </h3>
+                                    <p class="text-muted small mb-1">
+                                        Évjárat: <strong>@order.Car.Year</strong> &bull; Származás: <strong>@order.Car.OriginCountry</strong>
+                                    </p>
+                                    <p class="text-muted small mb-0">
+                                        Külföldi alapár: <strong>@order.Car.BasePriceHuf.ToString("N0", huCulture) Ft</strong>
+                                    </p>
+                                }
+                                else
+                                {
+                                    <p class="text-muted mb-0">Jármű azonosító: #@order.CarId</p>
+                                }
+                            </div>
+
+                            <div class="col-md-7">
+                                <div class="row g-2 text-md-end small">
+                                    <div class="col-6 col-sm-3">
+                                        <div class="text-muted">Szállítás</div>
+                                        <div class="fw-semibold">@order.ShippingCostHuf.ToString("N0", huCulture) Ft</div>
+                                    </div>
+                                    <div class="col-6 col-sm-3">
+                                        <div class="text-muted">Vám</div>
+                                        <div class="fw-semibold">@order.CustomsDutyHuf.ToString("N0", huCulture) Ft</div>
+                                    </div>
+                                    <div class="col-6 col-sm-3">
+                                        <div class="text-muted">ÁFA</div>
+                                        <div class="fw-semibold">@order.VatHuf.ToString("N0", huCulture) Ft</div>
+                                    </div>
+                                    <div class="col-6 col-sm-3">
+                                        <div class="text-muted">Regisztráció</div>
+                                        <div class="fw-semibold">@order.RegistrationFeeHuf.ToString("N0", huCulture) Ft</div>
+                                    </div>
+                                </div>
+                                <div class="border-top mt-3 pt-2 d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">Teljes becsült bekerülési költség:</span>
+                                    <span class="fs-5 fw-bold text-primary">@order.TotalEstimatedCostHuf.ToString("N0", huCulture) Ft</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

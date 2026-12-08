@@ -1,0 +1,143 @@
+@using System.Globalization
+@model IEnumerable<AutoImportManager.Models.ImportOrder>
+
+@{
+    ViewData["Title"] = "Megrendelések kezelése (Admin)";
+    var huCulture = CultureInfo.GetCultureInfo("hu-HU");
+    OrderStatus? selectedStatus = ViewBag.SelectedStatus as OrderStatus?;
+    OrderStatus[] allStatuses = Enum.GetValues<OrderStatus>();
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+    <div>
+        <h1 class="mb-1">Megrendelések kezelése</h1>
+        <p class="text-muted mb-0">Import megrendelések állapotának léptetése és XML vámadatlapok exportálása.</p>
+    </div>
+    <span class="badge bg-dark fs-6 mt-2 mt-md-0">Összesen: @Model.Count() db</span>
+</div>
+
+<!-- Státusz szűrő -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form asp-action="Manage" method="get" class="row g-3 align-items-end">
+            <div class="col-md-5 col-lg-4">
+                <label for="status" class="form-label fw-semibold">Szűrés állapot szerint</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="">Összes állapot</option>
+                    @foreach (OrderStatus statusOption in allStatuses)
+                    {
+                        <option value="@((int)statusOption)" selected="@(selectedStatus == statusOption)">
+                            @statusOption.GetDisplayName()
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Szűrés</button>
+                @if (selectedStatus.HasValue)
+                {
+                    <a asp-action="Manage" class="btn btn-outline-secondary">Szűrő törlése</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info" role="alert">
+        A kiválasztott szűrővel nem található megrendelés.
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Dátum</th>
+                        <th>Ügyfél</th>
+                        <th>Jármű</th>
+                        <th class="text-end">Összköltség</th>
+                        <th>Jelenlegi állapot</th>
+                        <th style="min-width: 260px;">Állapot léptetése</th>
+                        <th class="text-end">Vámadatlap</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        OrderStatus[] validNextStatuses = allStatuses
+                            .Where(s => order.Status.CanTransitionTo(s))
+                            .ToArray();
+
+                        <tr>
+                            <td class="fw-bold">#@order.Id</td>
+                            <td class="small text-muted">@order.CreatedAt.ToString("yyyy.MM.dd HH:mm")</td>
+                            <td>
+                                <div class="fw-semibold">@order.CustomerName</div>
+                                @if (!string.IsNullOrWhiteSpace(order.User?.Email))
+                                {
+                                    <div class="small text-muted">@order.User.Email</div>
+                                }
+                            </td>
+                            <td>
+                                @if (order.Car is not null)
+                                {
+                                    <div class="fw-semibold">@order.Car.Brand @order.Car.Model</div>
+                                    <div class="small text-muted">
+                                        @order.Car.Year &bull; @order.Car.OriginCountry
+                                        @if (order.IsVeteranImport)
+                                        {
+                                            <span class="badge bg-success ms-1">OT</span>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Jármű #@order.CarId</span>
+                                }
+                            </td>
+                            <td class="text-end fw-semibold">@order.TotalEstimatedCostHuf.ToString("N0", huCulture) Ft</td>
+                            <td>
+                                <span class="badge @order.Status.GetBadgeClass()">@order.Status.GetDisplayName()</span>
+                            </td>
+                            <td>
+                                @if (order.Status.IsClosed())
+                                {
+                                    <span class="badge bg-light text-secondary border">Lezárt rendelés (nem módosítható)</span>
+                                }
+                                else
+                                {
+                                    <form asp-action="UpdateStatus" method="post" class="d-flex gap-2">
+                                        <input type="hidden" name="id" value="@order.Id" />
+                                        @if (selectedStatus.HasValue)
+                                        {
+                                            <input type="hidden" name="filterStatus" value="@((int)selectedStatus.Value)" />
+                                        }
+                                        <select name="newStatus" class="form-select form-select-sm" aria-label="Új állapot">
+                                            @foreach (OrderStatus nextStatus in validNextStatuses)
+                                            {
+                                                <option value="@((int)nextStatus)">@nextStatus.GetDisplayName()</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Mentés</button>
+                                    </form>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="ExportXml"
+                                   asp-route-id="@order.Id"
+                                   class="btn btn-sm btn-outline-dark text-nowrap">
+                                    XML export
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

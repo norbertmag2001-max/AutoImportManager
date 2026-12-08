@@ -1,0 +1,34 @@
+@model AutoImportManager.Models.Car
+
+@{
+    ViewData["Title"] = $"{Model.Brand} {Model.Model} szerkesztése";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-3">
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">&larr; Vissza az autókatalógushoz</a>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white py-3">
+                <h1 class="h4 mb-0">Jármű adatainak szerkesztése</h1>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <partial name="_CarFormFields" model="Model" />
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a asp-action="Index" class="btn btn-outline-secondary">Mégse</a>
+                        <button type="submit" class="btn btn-primary">Változtatások mentése</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

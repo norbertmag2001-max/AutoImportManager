@@ -48,6 +48,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // Üzleti szolgáltatások regisztrációja (Scoped)
 builder.Services.AddScoped<IImportCalculatorService, ImportCalculatorService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 var app = builder.Build();
 

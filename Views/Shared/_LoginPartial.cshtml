@@ -11,13 +11,13 @@
             : (User.Identity?.Name ?? "Felhasználó");
 
         <li class="nav-item">
-            <a class="nav-link text-light" asp-controller="Orders" asp-action="Index">Saját megrendeléseim</a>
+            <a class="nav-link text-light" asp-controller="Orders" asp-action="MyOrders">Saját megrendeléseim</a>
         </li>
 
         @if (User.IsInRole("Admin"))
         {
             <li class="nav-item">
-                <a class="nav-link text-warning fw-semibold" asp-controller="Admin" asp-action="Index">Adminisztráció</a>
+                <a class="nav-link text-warning fw-semibold" asp-controller="Orders" asp-action="Manage">Adminisztráció</a>
             </li>
         }
 
