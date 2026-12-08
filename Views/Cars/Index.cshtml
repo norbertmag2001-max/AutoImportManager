@@ -1,0 +1,128 @@
+@using System.Globalization
+@model IEnumerable<AutoImportManager.Models.Car>
+
+@{
+    ViewData["Title"] = "Autókatalógus";
+    var huCulture = CultureInfo.GetCultureInfo("hu-HU");
+    string? search = ViewBag.Search as string;
+    string? origin = ViewBag.Origin as string;
+    bool onlyVeteran = ViewBag.OnlyVeteran is bool flag && flag;
+    var origins = ViewBag.Origins as IEnumerable<string> ?? Array.Empty<string>();
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+    <div>
+        <h1 class="mb-1">Autókatalógus</h1>
+        <p class="text-muted mb-0">Válasszon EU-n kívülről importálható járművet a tételes költségkalkuláció megtekintéséhez.</p>
+    </div>
+    <span class="badge bg-dark fs-6 mt-2 mt-md-0">Találatok: @Model.Count() db</span>
+</div>
+
+<!-- Szűrő űrlap -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="search" class="form-label fw-semibold">Keresés (márka vagy modell)</label>
+                <input type="text"
+                       id="search"
+                       name="search"
+                       value="@search"
+                       class="form-control"
+                       placeholder="Pl. Nissan, Mustang, Subaru..." />
+            </div>
+
+            <div class="col-md-3">
+                <label for="origin" class="form-label fw-semibold">Származási ország</label>
+                <select id="origin" name="origin" class="form-select">
+                    <option value="">Összes ország</option>
+                    @foreach (var item in origins)
+                    {
+                        <option value="@item" selected="@(origin == item)">@item</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-check mb-2">
+                    <input type="checkbox"
+                           id="onlyVeteran"
+                           name="onlyVeteran"
+                           value="true"
+                           class="form-check-input"
+                           checked="@onlyVeteran" />
+                    <label for="onlyVeteran" class="form-check-label fw-semibold">
+                        Csak veterán (30+ év)
+                    </label>
+                </div>
+            </div>
+
+            <div class="col-md-2 d-grid gap-2">
+                <button type="submit" class="btn btn-primary">Szűrés</button>
+                @if (!string.IsNullOrWhiteSpace(search) || !string.IsNullOrWhiteSpace(origin) || onlyVeteran)
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Szűrők törlése</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info" role="alert">
+        A megadott szűrési feltételeknek jelenleg egyetlen elérhető jármű sem felel meg.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var car in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrWhiteSpace(car.ImageUrl))
+                    {
+                        <img src="@car.ImageUrl"
+                             class="card-img-top"
+                             alt="@car.Brand @car.Model"
+                             style="height: 210px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <div class="bg-secondary text-white d-flex align-items-center justify-content-center"
+                             style="height: 210px;">
+                            <span>Nincs elérhető kép</span>
+                        </div>
+                    }
+
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <span class="badge bg-secondary">@car.OriginCountry</span>
+                            @if (car.IsVeteran())
+                            {
+                                <span class="badge bg-success">Veterán (OT) vámkedvezmény</span>
+                            }
+                        </div>
+
+                        <h5 class="card-title mb-1">@car.Brand @car.Model</h5>
+                        <p class="text-muted small mb-3">Évjárat: <strong>@car.Year</strong> &bull; @car.EngineCc.ToString("N0", huCulture) cm³</p>
+
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
+                                <span class="text-muted small">Külföldi alapár</span>
+                                <span class="fs-5 fw-bold text-primary">@car.BasePriceHuf.ToString("N0", huCulture) Ft</span>
+                            </div>
+
+                            <a asp-action="Details"
+                               asp-route-id="@car.Id"
+                               class="btn btn-outline-primary w-100">
+                                Importkalkuláció és részletek
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

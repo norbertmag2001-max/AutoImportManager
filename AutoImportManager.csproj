@@ -1,10 +1,12 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>32b0b8af-e2ee-4468-a604-d03a86786005</UserSecretsId>
+    <!-- A különálló tesztprojekt fájljait ne fordítsa bele a webalkalmazás -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);AutoImportManager.Tests\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

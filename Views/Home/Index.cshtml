@@ -1,8 +1,16 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Kezdőlap";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-light rounded-3 border">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold">AutoImportManager</h1>
+        <p class="col-md-9 fs-5 text-muted">
+            EU-n kívüli gépjárművek importálása, átlátható szállítási, vám-, ÁFA- és honosítási költségkalkulációval
+            Japánból, az USA-ból és más harmadik országokból.
+        </p>
+        <a asp-controller="Cars" asp-action="Index" class="btn btn-primary btn-lg">
+            Autókatalógus megnyitása
+        </a>
+    </div>
 </div>

@@ -1,0 +1,140 @@
+@using System.Globalization
+@model AutoImportManager.Models.ViewModels.ImportCalculationViewModel
+
+@{
+    ViewData["Title"] = $"{Model.Car.Brand} {Model.Car.Model} - Importkalkuláció";
+    var huCulture = CultureInfo.GetCultureInfo("hu-HU");
+    decimal customsAndVatBase = Model.BasePriceHuf + Model.ShippingCostHuf;
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">&larr; Vissza az autókatalógushoz</a>
+</div>
+
+<div class="row g-4">
+    <!-- Bal oldali oszlop: Jármű adatlap -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            @if (!string.IsNullOrWhiteSpace(Model.Car.ImageUrl))
+            {
+                <img src="@Model.Car.ImageUrl"
+                     class="card-img-top"
+                     alt="@Model.Car.Brand @Model.Car.Model"
+                     style="max-height: 280px; object-fit: cover;" />
+            }
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-secondary">@Model.Car.OriginCountry</span>
+                    @if (Model.IsVeteranImport)
+                    {
+                        <span class="badge bg-success">Veterán (OT) vámkedvezmény</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-primary">Normál import</span>
+                    }
+
+                    @if (!Model.Car.IsAvailable)
+                    {
+                        <span class="badge bg-warning text-dark">Jelenleg nem elérhető</span>
+                    }
+                </div>
+
+                <h2 class="card-title h3 mb-3">@Model.Car.Brand @Model.Car.Model</h2>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-6 text-muted">Évjárat</dt>
+                    <dd class="col-sm-6 fw-semibold">@Model.Car.Year</dd>
+
+                    <dt class="col-sm-6 text-muted">Származási ország</dt>
+                    <dd class="col-sm-6 fw-semibold">@Model.Car.OriginCountry</dd>
+
+                    <dt class="col-sm-6 text-muted">Hengerűrtartalom</dt>
+                    <dd class="col-sm-6 fw-semibold">@Model.Car.EngineCc.ToString("N0", huCulture) cm³</dd>
+
+                    <dt class="col-sm-6 text-muted">Külföldi alapár</dt>
+                    <dd class="col-sm-6 fw-semibold">@Model.BasePriceHuf.ToString("N0", huCulture) Ft</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Jobb oldali oszlop: Tételes pénzügyi kalkuláció -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h3 class="h5 mb-0">Tételes importköltség-kalkuláció</h3>
+            </div>
+            <div class="card-body">
+                @if (Model.IsVeteranImport)
+                {
+                    <div class="alert alert-success" role="alert">
+                        <strong>Veterán (OT) kedvezmény érvényes:</strong> A jármű legalább 30 éves, ezért az import vámmentes (0%), és kedvezményes, 5%-os ÁFA vonatkozik rá.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info" role="alert">
+                        <strong>Normál import szabályok:</strong> 30 évnél fiatalabb jármű esetén 10% vám és 27% ÁFA kerül felszámításra.
+                    </div>
+                }
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Költségtétel</th>
+                                <th>Megjegyzés / Kulcs</th>
+                                <th class="text-end">Összeg</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Külföldi alapár</td>
+                                <td class="text-muted small">Vételár a célországban</td>
+                                <td class="text-end">@Model.BasePriceHuf.ToString("N0", huCulture) Ft</td>
+                            </tr>
+                            <tr>
+                                <td>Szállítási díj</td>
+                                <td class="text-muted small">Származás: @Model.Car.OriginCountry</td>
+                                <td class="text-end">@Model.ShippingCostHuf.ToString("N0", huCulture) Ft</td>
+                            </tr>
+                            <tr class="table-light">
+                                <td class="fw-semibold">Vám- és ÁFA-alap</td>
+                                <td class="text-muted small">Alapár + Szállítási díj</td>
+                                <td class="text-end fw-semibold">@customsAndVatBase.ToString("N0", huCulture) Ft</td>
+                            </tr>
+                            <tr>
+                                <td>Vám</td>
+                                <td class="text-muted small">
+                                    @(Model.IsVeteranImport ? "0% (Veterán OT kedvezmény)" : "10% a vám- és ÁFA-alapra")
+                                </td>
+                                <td class="text-end @(Model.IsVeteranImport ? "text-success fw-semibold" : "")">
+                                    @Model.CustomsDutyHuf.ToString("N0", huCulture) Ft
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>ÁFA</td>
+                                <td class="text-muted small">
+                                    @(Model.IsVeteranImport ? "5% a vám- és ÁFA-alapra" : "27% (alap + vám) összegére")
+                                </td>
+                                <td class="text-end">@Model.VatHuf.ToString("N0", huCulture) Ft</td>
+                            </tr>
+                            <tr>
+                                <td>Honosítási és regisztrációs díj</td>
+                                <td class="text-muted small">Fix adminisztratív és műszaki költség</td>
+                                <td class="text-end">@Model.RegistrationFeeHuf.ToString("N0", huCulture) Ft</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-primary">
+                                <th colspan="2" class="fs-5">Teljes becsült bekerülési költség</th>
+                                <th class="text-end fs-5">@Model.TotalEstimatedCostHuf.ToString("N0", huCulture) Ft</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

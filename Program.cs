@@ -1,4 +1,5 @@
 using AutoImportManager.Data;
+using AutoImportManager.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,9 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(connectionString));
+
+// Üzleti szolgáltatások regisztrációja (Scoped)
+builder.Services.AddScoped<IImportCalculatorService, ImportCalculatorService>();
 
 var app = builder.Build();
 
