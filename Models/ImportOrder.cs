@@ -15,10 +15,13 @@ public class ImportOrder
     [Display(Name = "Jármű")]
     public Car? Car { get; set; }
 
-    // Később az ASP.NET Core IdentityUser.Id azonosítójára mutat
+    // ASP.NET Core Identity felhasználóhoz tartozó idegen kulcs és navigációs property
     [Required(ErrorMessage = "A felhasználó azonosítója kötelező.")]
     [StringLength(450)]
     public string UserId { get; set; } = string.Empty;
+
+    [Display(Name = "Felhasználó")]
+    public AppUser? User { get; set; }
 
     [Required(ErrorMessage = "Az ügyfél nevének megadása kötelező.")]
     [StringLength(150, ErrorMessage = "Az ügyfél neve legfeljebb 150 karakter lehet.")]

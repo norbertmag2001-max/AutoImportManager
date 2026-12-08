@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Hozzáférés megtagadva";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white py-3">
+                <h1 class="h4 mb-0">Hozzáférés megtagadva (403)</h1>
+            </div>
+            <div class="card-body p-4">
+                <p class="fs-5 mb-3">
+                    Nincs megfelelő jogosultsága a kért oldal vagy művelet eléréséhez.
+                </p>
+                <p class="text-muted mb-4">
+                    Amennyiben adminisztrátori felületet próbált megnyitni, kérjük, jelentkezzen be adminisztrátori jogosultsággal rendelkező fiókkal.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Vissza a kezdőlapra</a>
+                    <a asp-controller="Cars" asp-action="Index" class="btn btn-outline-secondary">Autókatalógus</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

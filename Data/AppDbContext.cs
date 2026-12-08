@@ -1,12 +1,13 @@
 using AutoImportManager.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace AutoImportManager.Data;
 
 /// <summary>
-/// Az alkalmazás Entity Framework Core adatbázis-kontextusa (a 3. lépésben bővül IdentityDbContext-re).
+/// Az alkalmazás ASP.NET Core Identity-vel bővített Entity Framework Core adatbázis-kontextusa.
 /// </summary>
-public class AppDbContext : DbContext
+public class AppDbContext : IdentityDbContext<AppUser>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
@@ -37,6 +38,12 @@ public class AppDbContext : DbContext
             entity.HasOne(o => o.Car)
                   .WithMany(c => c.Orders)
                   .HasForeignKey(o => o.CarId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            // Egy felhasználóhoz több import megrendelés tartozhat
+            entity.HasOne(o => o.User)
+                  .WithMany(u => u.Orders)
+                  .HasForeignKey(o => o.UserId)
                   .OnDelete(DeleteBehavior.Restrict);
         });
 
